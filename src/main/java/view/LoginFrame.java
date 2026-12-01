@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import javax.swing.*;
 import model.User;
+import util.PasswordToggle;
 import util.UserSession;
 
 public class LoginFrame extends JFrame {
@@ -19,6 +20,10 @@ public class LoginFrame extends JFrame {
     private static final Color WARNA_INFO       = new Color(240, 98, 146);  // pink lembut
     private static final Color WARNA_TOMBOL     = new Color(236, 64, 122);  // pink tombol login
     private static final Color WARNA_KELUAR     = new Color(220, 53, 69);   // merah (tetap)
+
+    // Ukuran kolom isian login (lebar pasti agar tidak menyempit di komputer lain)
+    private static final int LEBAR_FIELD = 330;
+    private static final int TINGGI_FIELD = 32;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
@@ -39,7 +44,7 @@ public class LoginFrame extends JFrame {
     private void initComponents() {
         setTitle("Login - SIKURSUS Desktop");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(420, 340);
+        setSize(480, 390);
         setLayout(new BorderLayout());
         getContentPane().setBackground(WARNA_BACKGROUND);
 
@@ -79,6 +84,7 @@ public class LoginFrame extends JFrame {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(6, 6, 6, 6);
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
 
         // Username Label & Textfield
         gbc.gridx = 0; gbc.gridy = 0;
@@ -93,6 +99,8 @@ public class LoginFrame extends JFrame {
         txtUsername.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(WARNA_SUBJUDUL),
                 BorderFactory.createEmptyBorder(3, 5, 3, 5)));
+        txtUsername.setPreferredSize(new Dimension(LEBAR_FIELD, TINGGI_FIELD));
+        txtUsername.setMinimumSize(new Dimension(LEBAR_FIELD, TINGGI_FIELD));
         panelForm.add(txtUsername, gbc);
 
         // Password Label & PasswordField
@@ -108,7 +116,10 @@ public class LoginFrame extends JFrame {
         pwdPassword.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(WARNA_SUBJUDUL),
                 BorderFactory.createEmptyBorder(3, 5, 3, 5)));
-        panelForm.add(pwdPassword, gbc);
+        JPanel panelPassword = PasswordToggle.wrap(pwdPassword); // kolom password + ikon mata
+        panelPassword.setPreferredSize(new Dimension(LEBAR_FIELD, TINGGI_FIELD));
+        panelPassword.setMinimumSize(new Dimension(LEBAR_FIELD, TINGGI_FIELD));
+        panelForm.add(panelPassword, gbc);
 
         panelForm.setAlignmentX(Component.CENTER_ALIGNMENT);
         panelMain.add(panelForm);

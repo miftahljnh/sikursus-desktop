@@ -169,16 +169,20 @@ CREATE TABLE `users` (
   `username` varchar(50) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `role` enum('ADMIN','OPERATOR') NOT NULL DEFAULT 'OPERATOR',
-  `aktif` tinyint(1) NOT NULL DEFAULT 1
+  `aktif` tinyint(1) NOT NULL DEFAULT 1,
+  `nama_lengkap` varchar(100) DEFAULT NULL,
+  `email` varchar(120) DEFAULT NULL,
+  `no_hp` varchar(25) DEFAULT NULL,
+  `foto_profil` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id_user`, `username`, `password_hash`, `role`, `aktif`) VALUES
-(1, 'admin', '120000:D5NpEN+NaKqvbMvg/DYuyA==:6P5j/mjMDxyzw+av6aU74gQ6YUpI5lmn5QDsmCTP9DY=', 'ADMIN', 1),
-(2, 'operator', '120000:LEugeib1vR3VzQ2WYS5rPw==:VduZ22JVce9NmkNKrk0RANSusCke2N2Cz8dlViiBlYg=', 'OPERATOR', 1);
+INSERT INTO `users` (`id_user`, `username`, `password_hash`, `role`, `aktif`, `nama_lengkap`, `email`, `no_hp`, `foto_profil`) VALUES
+(1, 'admin', '120000:D5NpEN+NaKqvbMvg/DYuyA==:6P5j/mjMDxyzw+av6aU74gQ6YUpI5lmn5QDsmCTP9DY=', 'ADMIN', 1, 'Administrator', 'admin@gmail.com', '081200000001', NULL),
+(2, 'operator', '120000:LEugeib1vR3VzQ2WYS5rPw==:VduZ22JVce9NmkNKrk0RANSusCke2N2Cz8dlViiBlYg=', 'OPERATOR', 1, 'Operator', 'operator@gmail.com', '08123456789', NULL);
 
 --
 -- Indexes for dumped tables

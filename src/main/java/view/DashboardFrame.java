@@ -17,6 +17,7 @@ public class DashboardFrame extends JFrame {
     private JMenu menuMaster;
     private JMenu menuTransaksi;
     private JMenu menuLaporan;
+    private JMenu menuAkun;
     private JMenu menuKeluar;
 
     private JMenuItem miPeserta;
@@ -30,6 +31,8 @@ public class DashboardFrame extends JFrame {
     private JMenuItem miLaporanPeserta;
     private JMenuItem miLaporanPendaftaran;
     private JMenuItem miLaporanPembayaran;
+
+    private JMenuItem miProfil;
 
     private JMenuItem miLogout;
     private JMenuItem miTutup;
@@ -95,6 +98,13 @@ public class DashboardFrame extends JFrame {
         menuLaporan.add(miLaporanPendaftaran);
         menuLaporan.add(miLaporanPembayaran);
         menuBar.add(menuLaporan);
+
+        // Menu Akun (UAS I - Profil Saya)
+        menuAkun = new JMenu("Akun");
+        menuAkun.setForeground(Color.WHITE);
+        miProfil = new JMenuItem("Profil Saya");
+        menuAkun.add(miProfil);
+        menuBar.add(menuAkun);
 
         // Menu Keluar
         menuKeluar = new JMenu("Keluar");
@@ -208,6 +218,17 @@ public class DashboardFrame extends JFrame {
         miLaporanPendaftaran.addActionListener(this::miLaporanPendaftaranActionPerformed);
         miLaporanPembayaran.addActionListener(this::miLaporanPembayaranActionPerformed);
 
+        // Event Listener Akun (UAS I)
+        miProfil.addActionListener(e -> WindowManager.open(ProfilFrame.class, ProfilFrame::new));
+
+        // Refresh info user di header saat dashboard kembali aktif (mis. setelah profil diubah)
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowActivated(java.awt.event.WindowEvent e) {
+                tampilkanInfoUser();
+            }
+        });
+
         // Event Listeners Keluar & Popup
         miLogout.addActionListener(this::miLogoutActionPerformed);
         miTutup.addActionListener(this::miTutupActionPerformed);
@@ -304,8 +325,7 @@ public class DashboardFrame extends JFrame {
             SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
             return;
         }
-        lblUser.setText("User: " + user.getUsername());
-        lblRole.setText(" | Role: " + user.getRole());
+        tampilkanInfoUser();
         boolean admin = user.isAdmin();
         miInstruktur.setEnabled(admin);
         miKursus.setEnabled(admin);
@@ -313,6 +333,16 @@ public class DashboardFrame extends JFrame {
         miPeserta.setEnabled(true);
         menuTransaksi.setEnabled(true);
         menuLaporan.setEnabled(true);
+    }
+
+    // Menampilkan username (+ nama lengkap jika sudah diisi) dan role dari session
+    private void tampilkanInfoUser() {
+        User user = UserSession.getCurrentUser();
+        if (user == null) return;
+        String nama = user.getNamaLengkap();
+        boolean adaNama = nama != null && !nama.trim().isEmpty();
+        lblUser.setText("User: " + user.getUsername() + (adaNama ? " (" + nama.trim() + ")" : ""));
+        lblRole.setText(" | Role: " + user.getRole());
     }
 
     private void miLogoutActionPerformed(ActionEvent evt) {
