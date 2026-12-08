@@ -211,7 +211,7 @@ public class DashboardFrame extends JFrame {
 
         // Event Listeners Navigasi Transaksi
         miPendaftaran.addActionListener(e -> WindowManager.open(FormPendaftaranKursus.class, FormPendaftaranKursus::new));
-        miPembayaran.addActionListener(e -> JOptionPane.showMessageDialog(this, "Modul Pembayaran sedang dikembangkan pada tahap berikutnya."));
+        miPembayaran.addActionListener(e -> WindowManager.open(PembayaranFrame.class, PembayaranFrame::new));
 
         // Event Listeners Navigasi Laporan
         miLaporanPeserta.addActionListener(this::miLaporanPesertaActionPerformed);

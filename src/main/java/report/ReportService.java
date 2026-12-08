@@ -7,8 +7,10 @@ import java.sql.Date;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JOptionPane;
+import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.view.JasperViewer;
 
 public class ReportService {
@@ -31,6 +33,45 @@ public class ReportService {
         params.put("P_TANGGAL_AWAL", tanggalAwal);
         params.put("P_TANGGAL_AKHIR", tanggalAkhir);
         tampilkanReport("/report/laporan_pembayaran.jasper", params);
+    }
+
+    // 4. Kuitansi Pembayaran (UAS II) - Parameter Integer P_ID_PEMBAYARAN
+    //    Hanya SATU pembayaran yang dicetak, sesuai id_pembayaran yang dikirim.
+    public static void cetakKuitansi(int idPembayaran) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("P_ID_PEMBAYARAN", idPembayaran);
+        tampilkanReportDenganFallback("/report/kuitansi_pembayaran", params);
+    }
+
+    // Memakai file .jasper jika ada; jika belum ada, .jrxml dikompilasi saat dijalankan.
+    private static void tampilkanReportDenganFallback(String pathTanpaEkstensi, Map<String, Object> params) {
+        try (Connection conn = Database.getConnection()) {
+            JasperPrint print;
+            InputStream jasper = ReportService.class.getResourceAsStream(pathTanpaEkstensi + ".jasper");
+            if (jasper != null) {
+                try (InputStream in = jasper) {
+                    print = JasperFillManager.fillReport(in, params, conn);
+                }
+            } else {
+                try (InputStream jrxml = ReportService.class.getResourceAsStream(pathTanpaEkstensi + ".jrxml")) {
+                    if (jrxml == null) {
+                        throw new IllegalStateException("File report tidak ditemukan: " + pathTanpaEkstensi);
+                    }
+                    JasperReport report = JasperCompileManager.compileReport(jrxml);
+                    print = JasperFillManager.fillReport(report, params, conn);
+                }
+            }
+
+            if (print.getPages().isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Data pembayaran tidak ditemukan.");
+                return;
+            }
+
+            JasperViewer.viewReport(print, false);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Gagal mencetak kuitansi: " + ex.getMessage());
+        }
     }
 
     // Helper umum untuk menjalankan JasperReports
@@ -57,6 +98,6 @@ public class ReportService {
     }
 
     public static void tampilkanLaporanPeserta() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        cetakPeserta();
     }
 }
